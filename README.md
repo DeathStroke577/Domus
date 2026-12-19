@@ -22,3 +22,4 @@ Control your Windows 11 laptop from your phone over local Wi-Fi through an inter
 
 - If your phone cannot open the QR link, verify your Windows Wi-Fi network profile is set to **Private** (Windows Settings -> Network & Internet -> Wi-Fi -> Network Profile Type -> Private) and ensure `Install_Domus.bat` was run (or allow TCP port `8765` in Windows Defender Firewall).
 - If your laptop has multiple network adapters (WSL, VPN, VirtualBox), pick your `192.168.x.x` Wi-Fi IP from the **Wi-Fi IP** dropdown in the Domus PC Host window.
+"# Domus" 
