@@ -1,0 +1,18 @@
+{
+  "name": "DOMUS \u2014 Isometric PC Remote",
+  "short_name": "DOMUS",
+  "description": "Control your Windows laptop through a living isometric architectural house.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0D13",
+  "theme_color": "#0A0D13",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

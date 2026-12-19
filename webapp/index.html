@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dusk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0D13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>DOMUS — Spatial PC Remote</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Ambient Atmospheric Background Glows -->
+    <div class="ambient-layer" aria-hidden="true">
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+      <div class="blueprint-grid"></div>
+    </div>
+
+    <!-- Top Floating Dynamic Island Telemetry Pill -->
+    <header class="top-bar">
+      <div class="island-pill" id="islandPill">
+        <span class="conn-dot" id="connDot"></span>
+        <div class="island-meta">
+          <div class="island-title" id="islandTitle">DOMUS · Connecting</div>
+          <div class="island-sub" id="islandSub">Scanning local Wi-Fi host…</div>
+        </div>
+        <button class="island-play-btn" id="islandQuickPlay" aria-label="Quick Play or Pause" title="Play / Pause">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <button class="theme-orb-btn" id="themeToggleBtn" aria-label="Switch Lighting Theme" title="Lighting Mood">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Interactive Isometric House Stage -->
+    <main class="house-stage" id="houseStage">
+      <div class="stage-caption">
+        <span class="stage-eyebrow" id="stageEyebrow">ARCHITECTURAL CONTROL MODEL</span>
+        <span class="stage-hint" id="stageHint">Tap any room or glowing object</span>
+      </div>
+
+      <div class="house-viewport" id="houseViewport">
+        <svg id="domusSvg" class="domus-svg" viewBox="0 0 640 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Isometric House">
+          <defs>
+            <!-- Soft Architectural Glows -->
+            <radialGradient id="groundShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.72"/>
+              <stop offset="60%" stop-color="#000000" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="amberGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFBE73" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#FFBE73" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="crimsonGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF5468" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#FF5468" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="cinemaBeam" cx="15%" cy="15%" r="85%">
+              <stop offset="0%" stop-color="#FFE0A6" stop-opacity="0.52"/>
+              <stop offset="55%" stop-color="#69B5FF" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#69B5FF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="tealGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#4ED4B8" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#4ED4B8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="slabTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#293346"/>
+              <stop offset="100%" stop-color="#19202D"/>
+            </linearGradient>
+            <linearGradient id="slabLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1D2534"/>
+              <stop offset="100%" stop-color="#111620"/>
+            </linearGradient>
+            <linearGradient id="slabRight" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#151B27"/>
+              <stop offset="100%" stop-color="#0C1018"/>
+            </linearGradient>
+            <linearGradient id="woodFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5B412F"/>
+              <stop offset="100%" stop-color="#3C291E"/>
+            </linearGradient>
+            <linearGradient id="cinemaFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1B1A29"/>
+              <stop offset="100%" stop-color="#0F0E18"/>
+            </linearGradient>
+            <linearGradient id="wallLight" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#313C52"/>
+              <stop offset="100%" stop-color="#202838"/>
+            </linearGradient>
+            <linearGradient id="wallDark" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#232B3D"/>
+              <stop offset="100%" stop-color="#161C28"/>
+            </linearGradient>
+            <linearGradient id="glassPane" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#9CD7FF" stop-opacity="0.28"/>
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#4ED4B8" stop-opacity="0.18"/>
+            </linearGradient>
+            <linearGradient id="ytScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF3B5C"/>
+              <stop offset="100%" stop-color="#8A1C32"/>
+            </linearGradient>
+            <linearGradient id="chromeScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#69B5FF"/>
+              <stop offset="55%" stop-color="#2E5FA8"/>
+              <stop offset="100%" stop-color="#1B2E52"/>
+            </linearGradient>
+            <linearGradient id="movieScreen" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F6B97A"/>
+              <stop offset="48%" stop-color="#7D3B56"/>
+              <stop offset="100%" stop-color="#1C2545"/>
+            </linearGradient>
+            <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="6" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Floating Ground Shadow -->
+          <ellipse cx="320" cy="612" rx="265" ry="74" fill="url(#groundShadow)"/>
+
+          <!-- Architectural Foundation Base Plinth -->
+          <g class="house-plinth">
+            <polygon points="320,420 578,549 320,678 62,549" fill="url(#slabTop)" stroke="#384660" stroke-width="1"/>
+            <polygon points="62,549 320,678 320,700 62,571" fill="url(#slabLeft)"/>
+            <polygon points="578,549 320,678 320,700 578,571" fill="url(#slabRight)"/>
+            <!-- Architectural recessed plinth light strip -->
+            <polyline points="68,554 320,680 572,554" fill="none" stroke="#E89B54" stroke-width="1.5" stroke-opacity="0.45"/>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- LOWER LEFT ROOM: PRIVATE CINEMA VAULT (LOCAL MOVIES/TV)  -->
+          <!-- ======================================================== -->
+          <g class="iso-room" id="room-cinema" data-room="cinema" tabindex="0">
+            <!-- Floor Slab -->
+            <polygon points="196,472 316,532 196,592 76,532" fill="url(#cinemaFloor)" stroke="#3F3659" stroke-width="1.2"/>
+            <!-- Back-Left Acoustic Cinema Wall -->
+            <polygon points="76,532 196,472 196,356 76,416" fill="#171525" stroke="#2D2842" stroke-width="1"/>
+            <!-- Back-Right Partition Wall -->
+            <polygon points="196,472 316,532 316,416 196,356" fill="#11101C" stroke="#262238" stroke-width="1"/>
+
+            <!-- Warm Cinema Ambient Glow -->
+            <ellipse class="room-glow" cx="195" cy="510" rx="95" ry="52" fill="url(#amberGlow)" opacity="0.45"/>
+
+            <!-- Widescreen Movie Projection Canvas (Clickable Quick Cinema!) -->
+            <g class="iso-object" data-action="quick-cinema">
+              <polygon points="94,492 184,447 184,388 94,433" fill="#090A10" stroke="#4D426A" stroke-width="1.6"/>
+              <polygon class="cinema-screen-glow" points="98,487 180,446 180,394 98,435" fill="url(#movieScreen)"/>
+              <!-- Subtle film frame bars & play emblem -->
+              <polygon points="131,430 131,452 149,436" fill="#FFF7EB" opacity="0.88"/>
+            </g>
+
+            <!-- Volumetric Projector Light Cone -->
+            <polygon class="projector-beam" points="262,402 98,435 98,487 180,446" fill="url(#cinemaBeam)"/>
+
+            <!-- Ceiling Projector Unit -->
+            <polygon points="256,396 274,405 262,411 244,402" fill="#3B455B"/>
+            <circle cx="255" cy="404" r="3.5" fill="#FFE6B8" filter="url(#softGlow)"/>
+
+            <!-- Tiered Velvet Cinema Seats (Row 1 & Row 2) -->
+            <g>
+              <!-- Back Tier Step -->
+              <polygon points="212,516 284,552 254,567 182,531" fill="#251F36"/>
+              <!-- Back Loveseat -->
+              <polygon points="218,504 268,529 252,537 202,512" fill="#8C2B42"/>
+              <polygon points="202,512 252,537 252,550 202,525" fill="#631C2D"/>
+              <polygon points="268,529 252,537 252,550 268,542" fill="#4A1421"/>
+              <!-- Front Loveseat -->
+              <polygon points="178,526 228,551 212,559 162,534" fill="#A6344E"/>
+              <polygon points="162,534 212,559 212,571 162,546" fill="#752236"/>
+              <polygon points="228,551 212,559 212,571 228,563" fill="#541725"/>
+              <!-- Warm Recessed Step Strip Lights -->
+              <line x1="158" y1="549" x2="210" y2="575" stroke="#F4B266" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+              <line x1="198" y1="528" x2="250" y2="554" stroke="#F4B266" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+            </g>
+
+            <!-- Room Architectural Badge -->
+            <g class="room-tag" transform="translate(86, 560)">
+              <rect x="0" y="0" width="96" height="24" rx="12" fill="#141824" fill-opacity="0.92" stroke="#E89B54" stroke-opacity="0.55"/>
+              <circle cx="13" cy="12" r="3.5" fill="#E89B54"/>
+              <text x="23" y="15.5" fill="#F4F1EA" font-size="9.5" font-weight="700" letter-spacing="0.8">CINEMA</text>
+            </g>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- LOWER RIGHT ROOM: UTILITY ATRIUM & SMART ENTRY           -->
+          <!-- ======================================================== -->
+          <g class="iso-room" id="room-utility" data-room="utility" tabindex="0">
+            <!-- Stone Atrium Floor -->
+            <polygon points="444,472 564,532 444,592 324,532" fill="#1F2736" stroke="#394863" stroke-width="1.2"/>
+            <!-- Inner Left Wall -->
+            <polygon points="324,532 444,472 444,356 324,416" fill="#19202E" stroke="#2D3950" stroke-width="1"/>
+            <!-- Back Right Glass/Concrete Wall -->
+            <polygon points="444,472 564,532 564,416 444,356" fill="#232D40" stroke="#394863" stroke-width="1"/>
+
+            <!-- Teal Telemetry Glow -->
+            <ellipse class="room-glow" cx="445" cy="522" rx="88" ry="46" fill="url(#tealGlow)" opacity="0.34"/>
+
+            <!-- Floating Architectural Staircase -->
+            <g fill="#5B4434" stroke="#2C2018" stroke-width="0.6">
+              <polygon points="348,510 384,492 396,498 360,516"/>
+              <polygon points="362,496 398,478 410,484 374,502"/>
+              <polygon points="376,482 412,464 424,470 388,488"/>
+              <polygon points="390,468 426,450 438,456 402,474"/>
+              <polygon points="404,454 440,436 452,442 416,460"/>
+            </g>
+
+            <!-- Smart Biometric Front Door Lock (Clickable Quick PC Lock!) -->
+            <g class="iso-object" data-action="quick-lock">
+              <polygon points="486,490 532,513 532,440 486,417" fill="#2C3A52" stroke="#536A91" stroke-width="1.2"/>
+              <polygon points="493,490 525,506 525,444 493,428" fill="#182132"/>
+              <!-- Glowing Lock Ring -->
+              <circle cx="514" cy="472" r="6" fill="none" stroke="#4ED4B8" stroke-width="2" filter="url(#softGlow)"/>
+              <circle cx="514" cy="472" r="2" fill="#4ED4B8"/>
+            </g>
+
+            <!-- Clipboard & System Control Monolith -->
+            <polygon points="434,538 466,554 446,564 414,548" fill="#2D394F"/>
+            <polygon points="414,548 446,564 446,574 414,558" fill="#1C2433"/>
+            <polygon points="466,554 446,564 446,574 466,564" fill="#141B27"/>
+            <polygon points="424,547 454,562 444,567 414,552" fill="#4ED4B8" opacity="0.55"/>
+
+            <!-- Glass Front Balustrade -->
+            <polygon points="324,532 444,592 444,566 324,506" fill="url(#glassPane)" stroke="#7ED8F2" stroke-opacity="0.35"/>
+
+            <!-- Room Architectural Badge -->
+            <g class="room-tag" transform="translate(456, 560)">
+              <rect x="0" y="0" width="96" height="24" rx="12" fill="#141824" fill-opacity="0.92" stroke="#4ED4B8" stroke-opacity="0.55"/>
+              <circle cx="13" cy="12" r="3.5" fill="#4ED4B8"/>
+              <text x="23" y="15.5" fill="#F4F1EA" font-size="9.5" font-weight="700" letter-spacing="0.8">UTILITY</text>
+            </g>
+          </g>
+
+          <!-- Mid-Level Architectural Cantilever Slab -->
+          <polygon points="320,256 572,382 320,508 68,382" fill="url(#slabTop)" fill-opacity="0.92" stroke="#465675" stroke-width="1.2"/>
+          <polygon points="68,382 320,508 320,520 68,394" fill="url(#slabLeft)"/>
+          <polygon points="572,382 320,508 320,520 572,394" fill="url(#slabRight)"/>
+
+          <!-- ======================================================== -->
+          <!-- UPPER LEFT ROOM: THE STUDY (CHROME & GLASS TRACKPAD)     -->
+          <!-- ======================================================== -->
+          <g class="iso-room" id="room-study" data-room="study" tabindex="0">
+            <!-- Warm Oak Floor -->
+            <polygon points="196,312 316,372 196,432 76,372" fill="url(#woodFloor)" stroke="#73553F" stroke-width="1"/>
+            <!-- Back-Left Study Wall -->
+            <polygon points="76,372 196,312 196,196 76,256" fill="url(#wallLight)" stroke="#485978" stroke-width="1"/>
+            <!-- Back-Right Divider Wall -->
+            <polygon points="196,312 316,372 316,256 196,196" fill="url(#wallDark)" stroke="#384660" stroke-width="1"/>
+
+            <!-- Soft Study Glow -->
+            <ellipse class="room-glow" cx="195" cy="352" rx="88" ry="46" fill="url(#amberGlow)" opacity="0.4"/>
+
+            <!-- Floating Bookshelf with Colorful Editorial Spines -->
+            <polygon points="212,268 286,305 278,309 204,272" fill="#634632"/>
+            <polygon points="214,268 224,273 224,255 214,250" fill="#E89B54"/>
+            <polygon points="226,274 235,279 235,260 226,255" fill="#4ED4B8"/>
+            <polygon points="237,280 248,285 248,268 237,263" fill="#FF6B7F"/>
+            <polygon points="250,286 262,292 262,271 250,265" fill="#77B8FF"/>
+            <polygon points="264,293 276,299 276,281 264,275" fill="#F2E4C8"/>
+
+            <!-- Walnut Architect Desk -->
+            <polygon points="104,358 192,314 226,331 138,375" fill="#78543B" stroke="#9A7152" stroke-width="0.9"/>
+            <polygon points="104,358 138,375 138,383 104,366" fill="#4A3222"/>
+            <polygon points="226,331 138,375 138,383 226,339" fill="#3B271A"/>
+            <!-- Desk Legs -->
+            <line x1="110" y1="366" x2="110" y2="392" stroke="#242C3D" stroke-width="3"/>
+            <line x1="138" y1="383" x2="138" y2="410" stroke="#242C3D" stroke-width="3"/>
+            <line x1="220" y1="339" x2="220" y2="366" stroke="#242C3D" stroke-width="3"/>
+
+            <!-- Ultrawide Curved Chrome Monitor -->
+            <polygon points="122,340 186,308 186,272 122,304" fill="#101520" stroke="#6285B5" stroke-width="1.4"/>
+            <polygon class="study-screen-glow" points="126,336 182,308 182,277 126,305" fill="url(#chromeScreen)"/>
+            <!-- Mini Chrome Tabs on Monitor -->
+            <line x1="130" y1="306" x2="146" y2="298" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.85"/>
+            <line x1="150" y1="296" x2="164" y2="289" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.45"/>
+            <line x1="168" y1="287" x2="178" y2="282" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.45"/>
+            <!-- Keyboard & Trackpad on Desk -->
+            <polygon points="146,356 176,341 186,346 156,361" fill="#232B3A" stroke="#536585" stroke-width="0.7"/>
+
+            <!-- Articulated Brass Desk Lamp (Clickable Quick Brightness Toggle!) -->
+            <g class="iso-object" data-action="quick-lamp">
+              <ellipse cx="198" cy="328" rx="7" ry="4" fill="#D99B4E"/>
+              <polyline points="198,328 206,305 190,295" fill="none" stroke="#E8B36B" stroke-width="2.2" stroke-linecap="round"/>
+              <polygon points="182,297 195,291 193,301" fill="#F4C77B"/>
+              <circle class="lamp-halo" cx="187" cy="303" r="14" fill="url(#amberGlow)"/>
+            </g>
+
+            <!-- Modern Swivel Chair -->
+            <ellipse cx="188" cy="388" rx="14" ry="8" fill="#253042"/>
+            <polygon points="178,382 200,371 212,377 190,388" fill="#3B4D6B"/>
+            <polygon points="192,384 210,375 210,354 192,363" fill="#4F668C"/>
+
+            <!-- Room Architectural Badge -->
+            <g class="room-tag" transform="translate(86, 396)">
+              <rect x="0" y="0" width="96" height="24" rx="12" fill="#141824" fill-opacity="0.92" stroke="#69B5FF" stroke-opacity="0.6"/>
+              <circle cx="13" cy="12" r="3.5" fill="#69B5FF"/>
+              <text x="23" y="15.5" fill="#F4F1EA" font-size="9.5" font-weight="700" letter-spacing="0.8">CHROME</text>
+            </g>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- UPPER RIGHT ROOM: YOUTUBE STUDIO LOUNGE                  -->
+          <!-- ======================================================== -->
+          <g class="iso-room" id="room-youtube" data-room="youtube" tabindex="0">
+            <!-- Floor -->
+            <polygon points="444,312 564,372 444,432 324,372" fill="#3D2C24" stroke="#634A3D" stroke-width="1"/>
+            <!-- Back-Left Partition Wall -->
+            <polygon points="324,372 444,312 444,196 324,256" fill="#252D3F" stroke="#3B4763" stroke-width="1"/>
+            <!-- Back-Right Acoustic Slat Wall -->
+            <polygon points="444,312 564,372 564,256 444,196" fill="#2D221E" stroke="#4D3932" stroke-width="1"/>
+            <!-- Architectural Wood Slats -->
+            <g stroke="#5C4134" stroke-width="2" opacity="0.65">
+              <line x1="458" y1="206" x2="458" y2="316"/>
+              <line x1="472" y1="213" x2="472" y2="323"/>
+              <line x1="538" y1="246" x2="538" y2="356"/>
+              <line x1="550" y1="252" x2="550" y2="362"/>
+            </g>
+
+            <!-- Crimson Lounge Ambient Glow -->
+            <ellipse class="room-glow" cx="448" cy="355" rx="92" ry="48" fill="url(#crimsonGlow)" opacity="0.38"/>
+
+            <!-- Wall-Mounted YouTube Cinema Display (Clickable Quick Play/Pause!) -->
+            <g class="iso-object" data-action="quick-yt-play">
+              <polygon points="478,312 538,342 538,284 478,254" fill="#0E1016" stroke="#FF5468" stroke-opacity="0.7" stroke-width="1.5"/>
+              <polygon class="yt-screen-glow" points="482,308 534,334 534,289 482,263" fill="url(#ytScreen)"/>
+              <!-- Animated YouTube Play Emblem -->
+              <polygon points="502,286 502,306 518,302" fill="#FFFFFF" opacity="0.95"/>
+            </g>
+
+            <!-- Hi-Fi Studio Speaker Tower (Clickable Quick Mute!) -->
+            <g class="iso-object" data-action="quick-mute">
+              <polygon points="354,344 374,334 388,341 368,351" fill="#323B4D"/>
+              <polygon points="354,344 368,351 368,302 354,295" fill="#1D2330"/>
+              <polygon points="368,351 388,341 388,292 368,302" fill="#141923"/>
+              <polygon points="354,295 374,285 388,292 368,302" fill="#46526B"/>
+              <circle cx="378" cy="316" r="5" fill="#0B0E14" stroke="#E89B54" stroke-width="1.4"/>
+              <circle cx="378" cy="332" r="6.5" fill="#0B0E14" stroke="#FF5468" stroke-width="1.4"/>
+              <!-- Acoustic Pulse Ring -->
+              <circle class="speaker-pulse" cx="378" cy="324" r="14" fill="none" stroke="#FF5468" stroke-width="1.5" opacity="0"/>
+            </g>
+
+            <!-- Terracotta Mid-Century Lounge Sofa -->
+            <polygon points="392,374 446,347 476,362 422,389" fill="#C95E45"/>
+            <polygon points="392,374 422,389 422,402 392,387" fill="#94412E"/>
+            <polygon points="476,362 422,389 422,402 476,375" fill="#783222"/>
+            <!-- Sofa Backrest -->
+            <polygon points="388,356 442,329 452,334 398,361" fill="#DB7258"/>
+            <polygon points="388,356 398,361 398,378 388,373" fill="#A64B36"/>
+
+            <!-- Low Glass Coffee Table -->
+            <polygon points="444,386 476,370 498,381 466,397" fill="url(#glassPane)" stroke="#F4D7B6" stroke-opacity="0.5"/>
+
+            <!-- Room Architectural Badge -->
+            <g class="room-tag" transform="translate(454, 396)">
+              <rect x="0" y="0" width="98" height="24" rx="12" fill="#141824" fill-opacity="0.92" stroke="#FF5468" stroke-opacity="0.65"/>
+              <circle cx="13" cy="12" r="3.5" fill="#FF5468"/>
+              <text x="23" y="15.5" fill="#F4F1EA" font-size="9.5" font-weight="700" letter-spacing="0.8">YOUTUBE</text>
+            </g>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- ROOFTOP ARCHITECTURAL PERGOLA & WI-FI TELEMETRY BEACON   -->
+          <!-- ======================================================== -->
+          <g class="rooftop-crown" id="rooftopCrown">
+            <!-- Cantilevered Partial Roof Canopy (Cutaway so rooms shine clearly!) -->
+            <polygon points="320,98 462,169 320,240 178,169" fill="url(#slabTop)" stroke="#53668A" stroke-width="1.3"/>
+            <polygon points="178,169 320,240 320,250 178,179" fill="url(#slabLeft)"/>
+            <polygon points="462,169 320,240 320,250 462,179" fill="url(#slabRight)"/>
+
+            <!-- Glowing Solar Skylight Inset -->
+            <polygon points="320,124 398,163 320,202 242,163" fill="url(#glassPane)" stroke="#E89B54" stroke-opacity="0.55" stroke-width="1.2"/>
+
+            <!-- Rooftop Wi-Fi Signal Dish & Live Heartbeat Rings -->
+            <g class="iso-object" data-action="quick-status" transform="translate(320, 148)">
+              <line x1="0" y1="12" x2="0" y2="-26" stroke="#8FA2C4" stroke-width="2.5" stroke-linecap="round"/>
+              <circle class="beacon-ring ring-1" cx="0" cy="-28" r="10" fill="none" stroke="#4ED4B8" stroke-width="1.6"/>
+              <circle class="beacon-ring ring-2" cx="0" cy="-28" r="20" fill="none" stroke="#4ED4B8" stroke-width="1.2"/>
+              <circle id="beaconCore" cx="0" cy="-28" r="4.5" fill="#4ED4B8" filter="url(#softGlow)"/>
+            </g>
+
+            <!-- Live PC Telemetry Mini Roof Readout -->
+            <g transform="translate(262, 68)">
+              <rect x="0" y="0" width="116" height="24" rx="12" fill="#111622" fill-opacity="0.88" stroke="#36445E"/>
+              <text id="roofTelemetryText" x="58" y="15.5" text-anchor="middle" fill="#B5C3DC" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">CPU --% · BAT --%</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <!-- Bottom Thumb-Reach Room Selector Dock -->
+    <nav class="room-dock" aria-label="Rooms">
+      <button class="dock-btn" data-open-room="study">
+        <span class="dock-ico study-c">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="20" y2="12"/><line x1="3.6" y1="9" x2="10" y2="14"/></svg>
+        </span>
+        <span>Chrome</span>
+      </button>
+      <button class="dock-btn" data-open-room="youtube">
+        <span class="dock-ico yt-c">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.2V8.8L15.4 12 10 15.2z"/></svg>
+        </span>
+        <span>YouTube</span>
+      </button>
+      <button class="dock-btn" data-open-room="cinema">
+        <span class="dock-ico cinema-c">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span>Cinema</span>
+      </button>
+      <button class="dock-btn" data-open-room="utility">
+        <span class="dock-ico util-c">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span>Utility</span>
+      </button>
+    </nav>
+
+    <!-- Backdrop Scrim for Slide-Up Room Drawers -->
+    <div class="drawer-scrim" id="drawerScrim"></div>
+
+    <!-- ============================================================ -->
+    <!-- ROOM DRAWER 1: THE STUDY (CHROME & 60FPS GLASS TRACKPAD)     -->
+    <!-- ============================================================ -->
+    <section class="room-drawer" id="drawer-study" aria-hidden="true">
+      <div class="drawer-handle"></div>
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-kicker study-text">THE STUDY · BROWSER & CURSOR</span>
+          <h2>Chrome Command</h2>
+        </div>
+        <button class="close-btn" data-close-drawer>&times;</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <!-- Instant URL / Google Search Injector -->
+        <form class="search-bar" id="chromeSearchForm">
+          <input type="text" id="chromeQueryInput" placeholder="Search Google or enter URL on PC…" autocomplete="off" />
+          <button type="submit">Go</button>
+        </form>
+
+        <!-- Chrome Tab Management Strip -->
+        <div class="section-label">TAB CONTROLS</div>
+        <div class="action-grid cols-4">
+          <button class="tile-btn" data-chrome="prev_tab"><span class="tile-sym">&lsaquo;</span><span>Prev</span></button>
+          <button class="tile-btn" data-chrome="next_tab"><span class="tile-sym">&rsaquo;</span><span>Next</span></button>
+          <button class="tile-btn accent-study" data-chrome="new_tab"><span class="tile-sym">+</span><span>New Tab</span></button>
+          <button class="tile-btn danger-soft" data-chrome="close_tab"><span class="tile-sym">&times;</span><span>Close</span></button>
+          <button class="tile-btn" data-chrome="back"><span class="tile-sym">&larr;</span><span>Back</span></button>
+          <button class="tile-btn" data-chrome="forward"><span class="tile-sym">&rarr;</span><span>Fwd</span></button>
+          <button class="tile-btn" data-chrome="refresh"><span class="tile-sym">&#8635;</span><span>Reload</span></button>
+          <button class="tile-btn" data-chrome="reopen_tab"><span class="tile-sym">&#8617;</span><span>Reopen</span></button>
+        </div>
+
+        <!-- Quick Tab Jump 1-8 -->
+        <div class="tab-jump-strip">
+          <span class="mini-lbl">JUMP TAB</span>
+          <div class="tab-nums">
+            <button data-chrome-tab="1">1</button>
+            <button data-chrome-tab="2">2</button>
+            <button data-chrome-tab="3">3</button>
+            <button data-chrome-tab="4">4</button>
+            <button data-chrome-tab="5">5</button>
+            <button data-chrome-tab="6">6</button>
+            <button data-chrome-tab="7">7</button>
+            <button data-chrome-tab="8">8</button>
+          </div>
+        </div>
+
+        <!-- Quick Bookmarks -->
+        <div class="bookmark-pills" id="bookmarkPills"></div>
+
+        <!-- Silky 60fps Glass Trackpad -->
+        <div class="trackpad-header">
+          <span class="section-label">GLASS TRACKPAD</span>
+          <div class="trackpad-tools">
+            <button class="mini-pill" id="dragLockBtn">Drag: Off</button>
+            <button class="mini-pill" id="airKbToggle">Air Keyboard</button>
+          </div>
+        </div>
+
+        <!-- Air Keyboard Input (Expandable) -->
+        <div class="air-kb-box hidden" id="airKbBox">
+          <form id="airKbForm" class="search-bar compact">
+            <input type="text" id="airKbInput" placeholder="Type text directly onto laptop…" autocomplete="off" />
+            <button type="submit">Send</button>
+          </form>
+          <div class="kb-special-row">
+            <button data-key="backspace">Bksp</button>
+            <button data-key="enter">Enter</button>
+            <button data-key="tab">Tab</button>
+            <button data-key="esc">Esc</button>
+            <button data-key="space">Space</button>
+          </div>
+        </div>
+
+        <div class="glass-trackpad" id="glassTrackpad">
+          <div class="trackpad-hint">1-Finger Move · Tap Click · 2-Finger Scroll</div>
+          <div class="touch-ripple" id="touchRipple"></div>
+        </div>
+        <div class="mouse-btns">
+          <button class="mouse-btn" id="leftClickBtn">Left Click</button>
+          <button class="mouse-btn" id="doubleClickBtn">Double</button>
+          <button class="mouse-btn" id="rightClickBtn">Right Click</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- ROOM DRAWER 2: YOUTUBE STUDIO LOUNGE                         -->
+    <!-- ============================================================ -->
+    <section class="room-drawer" id="drawer-youtube" aria-hidden="true">
+      <div class="drawer-handle"></div>
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-kicker yt-text">YOUTUBE LOUNGE · CHROME DECK</span>
+          <h2>Studio Transport</h2>
+        </div>
+        <button class="close-btn" data-close-drawer>&times;</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <!-- Search & Play on YouTube -->
+        <form class="search-bar yt-bar" id="ytSearchForm">
+          <input type="text" id="ytQueryInput" placeholder="Search YouTube or paste video link…" autocomplete="off" />
+          <button type="submit">Watch</button>
+        </form>
+
+        <!-- Sculptural Transport Deck -->
+        <div class="yt-transport-deck">
+          <button class="transport-circle" data-yt="rew10">
+            <span class="t-big">-10s</span>
+            <span class="t-sub">J</span>
+          </button>
+          <button class="transport-play-hero" data-yt="play_pause">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M6 4l12 8-12 8V4zm13 0h2v16h-2V4z"/></svg>
+            <span>PLAY / PAUSE</span>
+          </button>
+          <button class="transport-circle" data-yt="fwd10">
+            <span class="t-big">+10s</span>
+            <span class="t-sub">L</span>
+          </button>
+        </div>
+
+        <!-- Secondary Precision Seek & Prev/Next -->
+        <div class="action-grid cols-4">
+          <button class="tile-btn" data-yt="prev"><span class="tile-sym">&#9198;</span><span>Prev Vid</span></button>
+          <button class="tile-btn" data-yt="rew5"><span class="tile-sym">-5s</span><span>Back</span></button>
+          <button class="tile-btn" data-yt="fwd5"><span class="tile-sym">+5s</span><span>Ahead</span></button>
+          <button class="tile-btn" data-yt="next"><span class="tile-sym">&#9197;</span><span>Next Vid</span></button>
+        </div>
+
+        <!-- Instant 0%-90% Scrub Chapter Strip -->
+        <div class="section-label">TIMELINE JUMP</div>
+        <div class="scrub-pills">
+          <button data-yt-jump="0">0%</button>
+          <button data-yt-jump="1">10%</button>
+          <button data-yt-jump="2">20%</button>
+          <button data-yt-jump="3">30%</button>
+          <button data-yt-jump="4">40%</button>
+          <button data-yt-jump="5">50%</button>
+          <button data-yt-jump="6">60%</button>
+          <button data-yt-jump="7">70%</button>
+          <button data-yt-jump="8">80%</button>
+          <button data-yt-jump="9">90%</button>
+        </div>
+
+        <!-- Cinema View & Speed Controls -->
+        <div class="section-label">SCREEN & SPEED</div>
+        <div class="action-grid cols-3">
+          <button class="tile-btn accent-yt" data-yt="fullscreen"><span class="tile-sym">&#9974;</span><span>Fullscreen</span></button>
+          <button class="tile-btn" data-yt="theater"><span class="tile-sym">&#9645;</span><span>Theater</span></button>
+          <button class="tile-btn" data-yt="captions"><span class="tile-sym">CC</span><span>Captions</span></button>
+          <button class="tile-btn" data-yt="speed_down"><span class="tile-sym">&minus;</span><span>Slower</span></button>
+          <button class="tile-btn" data-yt="mute"><span class="tile-sym">&#128263;</span><span>Mute</span></button>
+          <button class="tile-btn" data-yt="speed_up"><span class="tile-sym">+</span><span>Faster</span></button>
+        </div>
+
+        <!-- Tactile Volume Slider -->
+        <div class="fader-card">
+          <div class="fader-top">
+            <span>LAPTOP VOLUME</span>
+            <span class="mono" id="ytVolVal">50%</span>
+          </div>
+          <div class="fader-row">
+            <button class="step-btn" data-sys="vol_down">&minus;</button>
+            <input type="range" min="0" max="100" value="50" id="ytVolSlider" class="tactile-slider" />
+            <button class="step-btn" data-sys="vol_up">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- ROOM DRAWER 3: PRIVATE CINEMA (NETFLIX LOCAL MOVIES & TV)    -->
+    <!-- ============================================================ -->
+    <section class="room-drawer cinema-full" id="drawer-cinema" aria-hidden="true">
+      <div class="drawer-handle"></div>
+      <div class="drawer-head cinema-head">
+        <div>
+          <span class="drawer-kicker cinema-text">PRIVATE CINEMA · PC VAULT</span>
+          <h2>Local Library</h2>
+        </div>
+        <div class="head-actions">
+          <button class="icon-pill-btn" id="rescanLibBtn" title="Rescan PC Folders">&#8635; Scan</button>
+          <button class="close-btn" data-close-drawer>&times;</button>
+        </div>
+      </div>
+
+      <!-- Cinema Filter & Search Strip -->
+      <div class="cinema-controls">
+        <div class="cinema-search-wrap">
+          <input type="text" id="cinemaSearchInput" placeholder="Filter movies & TV series on PC…" autocomplete="off" />
+        </div>
+        <div class="cinema-tabs" id="cinemaTabs">
+          <button class="c-tab active" data-filter="all">All</button>
+          <button class="c-tab" data-filter="movies">Movies</button>
+          <button class="c-tab" data-filter="series">TV Series</button>
+          <button class="c-tab" data-filter="remote">VLC Remote</button>
+        </div>
+      </div>
+
+      <!-- Browse View (Netflix-Style Mobile Interface) -->
+      <div class="drawer-scroll cinema-scroll" id="cinemaBrowseView">
+        <!-- Hero Spotlight Banner -->
+        <div id="cinemaHero"></div>
+
+        <!-- Continue Watching Rail -->
+        <div id="continueWatchingSection" class="rail-section hidden">
+          <div class="rail-header"><h3>Continue Watching</h3></div>
+          <div class="poster-rail" id="continueWatchingRail"></div>
+        </div>
+
+        <!-- Movies Rail / Grid -->
+        <div id="moviesSection" class="rail-section">
+          <div class="rail-header">
+            <h3>Movies on PC</h3>
+            <span class="rail-count mono" id="moviesCount">0</span>
+          </div>
+          <div class="poster-rail" id="moviesRail"></div>
+        </div>
+
+        <!-- TV Series Rail / Grid -->
+        <div id="seriesSection" class="rail-section">
+          <div class="rail-header">
+            <h3>TV Series on PC</h3>
+            <span class="rail-count mono" id="seriesCount">0</span>
+          </div>
+          <div class="poster-rail" id="seriesRail"></div>
+        </div>
+      </div>
+
+      <!-- Dedicated VLC Cinema Remote View -->
+      <div class="drawer-scroll cinema-scroll hidden" id="cinemaRemoteView">
+        <div class="now-playing-card">
+          <div class="np-badge">NOW PLAYING ON LAPTOP · VLC</div>
+          <div class="np-title" id="vlcTitle">No active video</div>
+          <div class="np-time-row mono">
+            <span id="vlcElapsed">00:00</span>
+            <span id="vlcDuration">00:00</span>
+          </div>
+          <input type="range" min="0" max="100" value="0" id="vlcSeekSlider" class="tactile-slider cinema-slider" />
+
+          <div class="yt-transport-deck compact-deck">
+            <button class="transport-circle" data-vlc="rew10"><span class="t-big">-10s</span></button>
+            <button class="transport-play-hero cinema-play" data-vlc="play_pause">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 4l12 8-12 8V4zm13 0h2v16h-2V4z"/></svg>
+              <span id="vlcStateLbl">PLAY / PAUSE</span>
+            </button>
+            <button class="transport-circle" data-vlc="fwd10"><span class="t-big">+10s</span></button>
+          </div>
+
+          <div class="action-grid cols-4">
+            <button class="tile-btn" data-vlc="rew60"><span class="tile-sym">-1m</span><span>Jump</span></button>
+            <button class="tile-btn" data-vlc="fwd60"><span class="tile-sym">+1m</span><span>Jump</span></button>
+            <button class="tile-btn" data-vlc="subtitle"><span class="tile-sym">SUB</span><span>Subtitles</span></button>
+            <button class="tile-btn" data-vlc="audio_track"><span class="tile-sym">AUD</span><span>Audio</span></button>
+          </div>
+
+          <div class="action-grid cols-3" style="margin-top:10px">
+            <button class="tile-btn" data-vlc="fullscreen"><span class="tile-sym">&#9974;</span><span>Fullscreen</span></button>
+            <button class="tile-btn" data-vlc="mute"><span class="tile-sym">&#128263;</span><span>Mute</span></button>
+            <button class="tile-btn danger-soft" data-vlc="quit"><span class="tile-sym">&#9632;</span><span>Close VLC</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie / TV Series Detail Sheet Overlay -->
+      <div class="detail-overlay hidden" id="mediaDetailOverlay">
+        <div class="detail-sheet" id="mediaDetailContent"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- ROOM DRAWER 4: UTILITY TERRACE & SYSTEM CORE                 -->
+    <!-- ============================================================ -->
+    <section class="room-drawer" id="drawer-utility" aria-hidden="true">
+      <div class="drawer-handle"></div>
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-kicker util-text">UTILITY ATRIUM · WINDOWS CORE</span>
+          <h2>System & Bridge</h2>
+        </div>
+        <button class="close-btn" data-close-drawer>&times;</button>
+      </div>
+
+      <div class="drawer-scroll">
+        <!-- Live Telemetry Cards -->
+        <div class="vitals-row">
+          <div class="vital-box"><span class="vital-k">CPU</span><span class="vital-v mono" id="valCpu">--%</span></div>
+          <div class="vital-box"><span class="vital-k">RAM</span><span class="vital-v mono" id="valRam">--%</span></div>
+          <div class="vital-box"><span class="vital-k">BATTERY</span><span class="vital-v mono" id="valBat">--%</span></div>
+          <div class="vital-box"><span class="vital-k">PING</span><span class="vital-v mono" id="valPing">--ms</span></div>
+        </div>
+
+        <!-- Master Volume & Brightness Faders -->
+        <div class="fader-card">
+          <div class="fader-top">
+            <span>MASTER VOLUME</span>
+            <span class="mono" id="sysVolVal">50%</span>
+          </div>
+          <div class="fader-row">
+            <button class="step-btn" data-sys="vol_mute">Mute</button>
+            <input type="range" min="0" max="100" value="50" id="sysVolSlider" class="tactile-slider" />
+          </div>
+        </div>
+
+        <div class="fader-card">
+          <div class="fader-top">
+            <span>DISPLAY BRIGHTNESS</span>
+            <span class="mono" id="sysBrightVal">75%</span>
+          </div>
+          <div class="fader-row">
+            <span class="bright-ico">&#9728;</span>
+            <input type="range" min="10" max="100" value="75" id="sysBrightSlider" class="tactile-slider amber-slider" />
+          </div>
+        </div>
+
+        <!-- Two-Way Clipboard Teleport -->
+        <div class="section-label">CLIPBOARD TELEPORT</div>
+        <div class="clip-card">
+          <textarea id="clipInput" rows="2" placeholder="Paste text or link to teleport to laptop clipboard…"></textarea>
+          <div class="clip-btns">
+            <button class="pill-action accent-util" id="sendClipBtn">Send to PC</button>
+            <button class="pill-action" id="pullClipBtn">Pull from PC</button>
+          </div>
+        </div>
+
+        <!-- Instant Screen Peek -->
+        <div class="section-label">LAPTOP SCREEN PEEK</div>
+        <div class="peek-card">
+          <button class="pill-action full-w" id="peekScreenBtn">Capture Live Laptop Snapshot</button>
+          <img id="peekImg" class="peek-img hidden" alt="Laptop screen snapshot" />
+        </div>
+
+        <!-- Windows Quick Actions -->
+        <div class="section-label">WINDOWS CONTROLS</div>
+        <div class="action-grid cols-3">
+          <button class="tile-btn" data-sys="alt_tab"><span class="tile-sym">&#8646;</span><span>Alt+Tab</span></button>
+          <button class="tile-btn" data-sys="task_view"><span class="tile-sym">&#9638;</span><span>Task View</span></button>
+          <button class="tile-btn" data-sys="show_desktop"><span class="tile-sym">&#9635;</span><span>Desktop</span></button>
+          <button class="tile-btn" data-sys="close_window"><span class="tile-sym">Alt+F4</span><span>Close App</span></button>
+          <button class="tile-btn danger-soft" data-sys="lock"><span class="tile-sym">&#128274;</span><span>Lock PC</span></button>
+          <button class="tile-btn danger-soft" data-sys="sleep"><span class="tile-sym">&#9790;</span><span>Sleep PC</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tactile Toast Notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
